@@ -1,0 +1,93 @@
+spring:
+#  profiles:
+#    # Профиль по умолчанию
+#    active: dev, api-docs
+
+springdoc:
+  show-actuator: false
+  swagger-ui:
+    enabled: true
+  api-docs:
+    enabled: true
+
+#---
+## Conditionally disable springdoc on missing api-docs profile
+#spring:
+##  config:
+##    activate:
+##      on-profile: '!api-docs'
+#springdoc:
+#  api-docs:
+#    enabled: true
+---
+feign:
+  circuitbreaker:
+    enabled: true
+  # client:
+  #   config:
+  #     default:
+  #       connectTimeout: 5000
+  #       readTimeout: 5000
+
+spring:
+  application:
+    name: samsonov
+  profiles:
+    # The commented value for `active` can be replaced with valid Spring profiles to load.
+    # Otherwise, it will be filled in by maven when building the JAR file
+    # Either way, it can be overridden by `--spring.profiles.active` value passed in the commandline or `-Dspring.profiles.active` set in `JAVA_OPTS`
+    active: #spring.profiles.active#
+    group:
+      dev:
+        - dev
+        - api-docs
+  jmx:
+    enabled: false
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: deferred
+    web:
+      pageable:
+        default-page-size: 10
+        one-indexed-parameters: true
+        maxPageSize: 100
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+      hibernate.type.preferred_instant_jdbc_type: TIMESTAMP
+      hibernate.id.new_generator_mappings: true
+      hibernate.connection.provider_disables_autocommit: true
+      hibernate.cache.use_second_level_cache: true
+      hibernate.cache.use_query_cache: false
+      hibernate.generate_statistics: false
+      # modify batch size as necessary
+      hibernate.jdbc.batch_size: 25
+      hibernate.order_inserts: true
+      hibernate.order_updates: true
+      hibernate.query.fail_on_pagination_over_collection_fetch: true
+      hibernate.query.in_clause_parameter_padding: true
+      org.hibernate.envers.store_data_at_delete: true
+    hibernate:
+      ddl-auto: validate
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
+  liquibase:
+    enabled: true
+    #    contexts: dev, faker
+    #    change-log: classpath:db/changelog/changelog.sql
+    change-log: classpath:config/liquibase/master.xml
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+  port: 8086
+
+application:
+  kafka:
+    bootstrap-servers: localhost:9092
+    data-update-event-topic: "data-update-event"
